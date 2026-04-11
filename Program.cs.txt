@@ -1,0 +1,125 @@
+﻿using System;
+
+namespace TP_MODUL6_NIM // Ganti dengan NIM kamu
+{
+    public class MemberVIP
+    {
+        private int idMember;
+        private string totalPoin;
+        private string namaMember;
+
+        public MemberVIP(string nama)
+        {
+            this.namaMember = nama;
+
+            // Generate ID Unik 5 digit
+            Random rnd = new Random();
+            this.idMember = rnd.Next(10000, 100000);
+
+            // Inisialisasi poin
+            this.totalPoin = "0";
+        }
+
+        public void TambahPoin(int poin)
+        {
+            // Versi dasar: langsung konversi dan tambah tanpa pelindung
+            int currentPoin = int.Parse(this.totalPoin);
+            currentPoin += poin;
+            this.totalPoin = currentPoin.ToString();
+        }
+
+        public void PrintInfo()
+        {
+            Console.WriteLine($"ID Member   : {this.idMember}");
+            Console.WriteLine($"Nama Member : {this.namaMember}");
+            Console.WriteLine($"Total Poin  : {this.totalPoin}");
+            Console.WriteLine("-----------------------------------");
+        }
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("=== SIMULASI NORMAL ===");
+            MemberVIP member1 = new MemberVIP("Anugrah Palesang Pasinggi");
+            member1.TambahPoin(500);
+            member1.PrintInfo();
+        }
+    }
+}
+
+using System;
+using System.Diagnostics; // WAJIB DITAMBAHKAN UNTUK ASSERT
+
+namespace TP_MODUL6_NIM
+{
+    public class MemberVIP
+    {
+        private int idMember;
+        private string totalPoin;
+        private string namaMember;
+
+        public MemberVIP(string nama)
+        {
+            // --- TAMBAHAN BAGIAN E.1 (DbC) ---
+            Debug.Assert(nama != null, "Kesalahan: Nama member tidak boleh null.");
+            Debug.Assert(nama.Length <= 75, "Kesalahan: Nama member maksimal 75 karakter.");
+
+            this.namaMember = nama;
+            Random rnd = new Random();
+            this.idMember = rnd.Next(10000, 100000);
+            this.totalPoin = "0";
+        }
+
+        public void TambahPoin(int poin)
+        {
+            // --- TAMBAHAN BAGIAN E.2 (DbC) ---
+            Debug.Assert(poin <= 5000000, "Kesalahan: Tambah poin maksimal 5.000.000.");
+
+            // --- TAMBAHAN BAGIAN E.3 (Defensive Programming) ---
+            try
+            {
+                checked
+                {
+                    int currentPoin = int.Parse(this.totalPoin);
+                    currentPoin += poin;
+                    this.totalPoin = currentPoin.ToString();
+                }
+            }
+            catch (OverflowException)
+            {
+                Console.WriteLine("\n[Exception] Kapasitas Poin mentok!");
+            }
+        }
+
+        public void PrintInfo()
+        {
+            Console.WriteLine($"ID Member   : {this.idMember}");
+            Console.WriteLine($"Nama Member : {this.namaMember}");
+            Console.WriteLine($"Total Poin  : {this.totalPoin}");
+            Console.WriteLine("-----------------------------------");
+        }
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("=== SIMULASI NORMAL ===");
+            MemberVIP member1 = new MemberVIP("Anugrah Palesang Pasinggi");
+            member1.TambahPoin(500);
+            member1.PrintInfo();
+
+            // --- TAMBAHAN BAGIAN E.4 (Simulasi Overflow) ---
+            Console.WriteLine("\n=== SIMULASI EKSTREM (OVERFLOW) ===");
+            for (int i = 0; i < 500; i++)
+            {
+                member1.TambahPoin(5000000);
+            }
+
+            Console.WriteLine("\nKondisi Akhir Objek:");
+            member1.PrintInfo();
+        }
+    }
+}
